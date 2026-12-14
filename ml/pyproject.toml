@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chess-ml"
+version = "1.0.0"
+description = "Neural chess ML service: human-move imitation (Track A), evolutionary self-play (Track B), gRPC inference."
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.2",
+    "numpy>=1.26",
+    "chess>=1.10",
+    "grpcio>=1.66",
+    "protobuf>=5.27",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.2",
+    "psutil>=5.9",
+    "zstandard>=0.22",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-timeout>=2.3", "grpcio-tools>=1.66"]
+
+[project.scripts]
+chess-ml = "chess_ml.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+timeout = 600
+# dash.testing's auto-loaded plugin (if Dash is installed globally) imports DLLs that make torch's
+# c10.dll fail to initialise on Windows (WinError 1114); this project never uses it.
+addopts = "-p no:dash"
+markers = [
+    "slow: long-running training/tournament tests (deselect with -m 'not slow')",
+    "stockfish: requires a Stockfish binary",
+]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::UserWarning"]

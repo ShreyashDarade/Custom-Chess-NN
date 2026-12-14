@@ -1,0 +1,127 @@
+.op-page {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.op-crumbs {
+  margin-bottom: var(--space-4);
+  overflow-x: auto;
+}
+.op-crumbs ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.op-crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.op-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--text-sm);
+}
+.op-crumb:hover {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+.op-crumb.is-current {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+}
+.op-crumb__sep {
+  color: var(--text-3);
+}
+.op-board-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.op-opening {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.op-opening__eco {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--brass);
+  background: var(--brass-soft);
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+}
+.op-opening__name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.op-kpis .kpi__value {
+  font-size: var(--text-xl);
+}
+.op-wdl__labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-2xs);
+  margin-bottom: 4px;
+}
+.op-table td {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.op-table tbody tr:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+.op-san {
+  font-weight: var(--weight-semibold);
+}
+.op-share {
+  font-size: var(--text-2xs);
+}
+.op-col-wdl {
+  width: 46%;
+  min-width: 150px;
+}
+
+/* out-of-book: engine continuations */
+.op-engine__note {
+  display: flex;
+  gap: var(--space-2, 8px);
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1.45;
+}
+.op-engine__note svg {
+  flex: none;
+  margin-top: 2px;
+}
+.op-pv {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 0;
+  width: 100%;
+}

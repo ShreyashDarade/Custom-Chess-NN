@@ -1,0 +1,41 @@
+.ab-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ab-page .page-header {
+  margin-bottom: var(--space-1);
+}
+.ab-prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  max-width: 68ch;
+}
+.ab-version {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.ab-pieces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ab-pieces__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.ab-piece {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  background: var(--sq-light);
+  padding: 4px;
+}
+.ab-pieces__row--b .ab-piece {
+  background: var(--sq-dark);
+}

@@ -1,0 +1,74 @@
+{
+  "resnet": {
+    "device": "cpu",
+    "parameters": 697775,
+    "fp32": {
+      "batch_1": {
+        "ms_per_batch": 34.395,
+        "positions_per_sec": 29.1
+      },
+      "batch_16": {
+        "ms_per_batch": 110.342,
+        "positions_per_sec": 145.0
+      }
+    },
+    "int8_cpu": {
+      "batch_1": {
+        "ms_per_batch": 31.831,
+        "positions_per_sec": 31.4
+      },
+      "batch_16": {
+        "ms_per_batch": 102.197,
+        "positions_per_sec": 156.6
+      }
+    }
+  },
+  "transformer": {
+    "device": "cpu",
+    "parameters": 648191,
+    "fp32": {
+      "batch_1": {
+        "ms_per_batch": 23.188,
+        "positions_per_sec": 43.1
+      },
+      "batch_16": {
+        "ms_per_batch": 78.985,
+        "positions_per_sec": 202.6
+      }
+    },
+    "int8_cpu": {
+      "batch_1": {
+        "ms_per_batch": 33.498,
+        "positions_per_sec": 29.9
+      },
+      "batch_16": {
+        "ms_per_batch": 81.998,
+        "positions_per_sec": 195.1
+      }
+    }
+  },
+  "hybrid": {
+    "device": "cpu",
+    "parameters": 781359,
+    "fp32": {
+      "batch_1": {
+        "ms_per_batch": 25.878,
+        "positions_per_sec": 38.6
+      },
+      "batch_16": {
+        "ms_per_batch": 77.422,
+        "positions_per_sec": 206.7
+      }
+    },
+    "int8_cpu": {
+      "batch_1": {
+        "ms_per_batch": 48.032,
+        "positions_per_sec": 20.8
+      },
+      "batch_16": {
+        "ms_per_batch": 118.743,
+        "positions_per_sec": 134.7
+      }
+    }
+  }
+}

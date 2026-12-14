@@ -1,0 +1,493 @@
+{
+  "selected_best_architecture": "transformer",
+  "architectures": {
+    "resnet": {
+      "parameters": 697775,
+      "train_seconds": 158.36,
+      "test_top1_acc": 0.1872,
+      "test_top3_acc": 0.3678,
+      "test_top5_acc": 0.4742,
+      "test_policy_nll": 3.4446,
+      "test_wdl_acc": 0.5864,
+      "elo_mae": 237.8,
+      "time_mae_sec": 4.07,
+      "personality_jsd": 0.018675,
+      "latency_ms_b1": 18.97,
+      "throughput_b16": 326.7
+    },
+    "transformer": {
+      "parameters": 648191,
+      "train_seconds": 315.16,
+      "test_top1_acc": 0.1874,
+      "test_top3_acc": 0.363,
+      "test_top5_acc": 0.4708,
+      "test_policy_nll": 3.3667,
+      "test_wdl_acc": 0.607,
+      "elo_mae": 140.8,
+      "time_mae_sec": 4.09,
+      "personality_jsd": 0.005902,
+      "latency_ms_b1": 22.355,
+      "throughput_b16": 189.0
+    },
+    "hybrid": {
+      "parameters": 781359,
+      "train_seconds": 311.4,
+      "test_top1_acc": 0.1882,
+      "test_top3_acc": 0.3618,
+      "test_top5_acc": 0.4674,
+      "test_policy_nll": 3.4408,
+      "test_wdl_acc": 0.5878,
+      "elo_mae": 261.9,
+      "time_mae_sec": 4.06,
+      "personality_jsd": 0.028424,
+      "latency_ms_b1": 38.936,
+      "throughput_b16": 159.1
+    }
+  },
+  "details": {
+    "resnet": {
+      "run_id": "46d403f4a0a7",
+      "architecture": "resnet",
+      "parameters": 697775,
+      "device": "cpu",
+      "train_seconds": 158.36,
+      "checkpoint_path": "C:\\Users\\shrey\\chess\\checkpoints\\resnet_best.pt",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 6.4581,
+          "train_policy_ce": 5.618,
+          "train_value_ce": 0.835,
+          "val_policy_nll": 4.054,
+          "val_top1_acc": 0.132,
+          "val_top3_acc": 0.2715,
+          "val_wdl_acc": 0.543
+        },
+        {
+          "epoch": 2,
+          "train_loss": 4.2903,
+          "train_policy_ce": 3.7253,
+          "train_value_ce": 0.7629,
+          "val_policy_nll": 3.5757,
+          "val_top1_acc": 0.1722,
+          "val_top3_acc": 0.3375,
+          "val_wdl_acc": 0.5683
+        },
+        {
+          "epoch": 3,
+          "train_loss": 3.6974,
+          "train_policy_ce": 3.2294,
+          "train_value_ce": 0.7192,
+          "val_policy_nll": 3.4544,
+          "val_top1_acc": 0.1928,
+          "val_top3_acc": 0.3618,
+          "val_wdl_acc": 0.5675
+        }
+      ],
+      "test_metrics": {
+        "samples": 5000,
+        "policy_nll": 3.4446,
+        "top1_acc": 0.1872,
+        "top3_acc": 0.3678,
+        "top5_acc": 0.4742,
+        "wdl_acc": 0.5864,
+        "style_acc": 0.871,
+        "elo_mae": 237.8,
+        "time_mae_sec": 4.07,
+        "by_skill_tier": {
+          "beginner": {
+            "samples": 0,
+            "top1_acc": 0.0,
+            "top3_acc": 0.0
+          },
+          "casual": {
+            "samples": 444,
+            "top1_acc": 0.1959,
+            "top3_acc": 0.3716
+          },
+          "intermediate": {
+            "samples": 1866,
+            "top1_acc": 0.1913,
+            "top3_acc": 0.3757
+          },
+          "advanced": {
+            "samples": 1839,
+            "top1_acc": 0.1909,
+            "top3_acc": 0.3583
+          },
+          "expert": {
+            "samples": 544,
+            "top1_acc": 0.1728,
+            "top3_acc": 0.3676
+          },
+          "master": {
+            "samples": 307,
+            "top1_acc": 0.1531,
+            "top3_acc": 0.3713
+          }
+        }
+      },
+      "personality_divergence": {
+        "mean_pairwise_jsd": 0.018675,
+        "max_pairwise_jsd": 0.034532,
+        "by_personality": {
+          "aggressive_attacker": {
+            "mean_entropy": 2.09,
+            "capture_prob_mass": 0.0968,
+            "check_prob_mass": 0.0137,
+            "forcing_prob_mass": 0.0968
+          },
+          "defensive_positional": {
+            "mean_entropy": 2.0951,
+            "capture_prob_mass": 0.0661,
+            "check_prob_mass": 0.0084,
+            "forcing_prob_mass": 0.0661
+          },
+          "tactical_specialist": {
+            "mean_entropy": 2.0402,
+            "capture_prob_mass": 0.1012,
+            "check_prob_mass": 0.0217,
+            "forcing_prob_mass": 0.1012
+          },
+          "counterattacking": {
+            "mean_entropy": 2.148,
+            "capture_prob_mass": 0.0633,
+            "check_prob_mass": 0.0062,
+            "forcing_prob_mass": 0.0633
+          },
+          "endgame_specialist": {
+            "mean_entropy": 2.0956,
+            "capture_prob_mass": 0.0842,
+            "check_prob_mass": 0.0086,
+            "forcing_prob_mass": 0.0842
+          },
+          "solid_positional": {
+            "mean_entropy": 2.0563,
+            "capture_prob_mass": 0.0591,
+            "check_prob_mass": 0.009,
+            "forcing_prob_mass": 0.0591
+          },
+          "unpredictable_club": {
+            "mean_entropy": 2.2432,
+            "capture_prob_mass": 0.073,
+            "check_prob_mass": 0.0113,
+            "forcing_prob_mass": 0.073
+          },
+          "balanced_tournament": {
+            "mean_entropy": 1.9735,
+            "capture_prob_mass": 0.0659,
+            "check_prob_mass": 0.0101,
+            "forcing_prob_mass": 0.0659
+          }
+        }
+      },
+      "inference_speed": {
+        "batch_1": {
+          "ms_per_batch": 18.97,
+          "positions_per_sec": 52.7
+        },
+        "batch_16": {
+          "ms_per_batch": 48.981,
+          "positions_per_sec": 326.7
+        }
+      },
+      "mlflow_run_id": "f1cc827444f34ba3aeccb1f74d164fcb"
+    },
+    "transformer": {
+      "run_id": "e68bb78ed9eb",
+      "architecture": "transformer",
+      "parameters": 648191,
+      "device": "cpu",
+      "train_seconds": 315.16,
+      "checkpoint_path": "C:\\Users\\shrey\\chess\\checkpoints\\transformer_best.pt",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 6.1569,
+          "train_policy_ce": 5.4374,
+          "train_value_ce": 0.8402,
+          "val_policy_nll": 3.8189,
+          "val_top1_acc": 0.1472,
+          "val_top3_acc": 0.287,
+          "val_wdl_acc": 0.6142
+        },
+        {
+          "epoch": 2,
+          "train_loss": 4.0597,
+          "train_policy_ce": 3.6522,
+          "train_value_ce": 0.7526,
+          "val_policy_nll": 3.4155,
+          "val_top1_acc": 0.1908,
+          "val_top3_acc": 0.3598,
+          "val_wdl_acc": 0.6038
+        },
+        {
+          "epoch": 3,
+          "train_loss": 3.6783,
+          "train_policy_ce": 3.3093,
+          "train_value_ce": 0.7162,
+          "val_policy_nll": 3.3354,
+          "val_top1_acc": 0.1985,
+          "val_top3_acc": 0.374,
+          "val_wdl_acc": 0.606
+        }
+      ],
+      "test_metrics": {
+        "samples": 5000,
+        "policy_nll": 3.3667,
+        "top1_acc": 0.1874,
+        "top3_acc": 0.363,
+        "top5_acc": 0.4708,
+        "wdl_acc": 0.607,
+        "style_acc": 0.9982,
+        "elo_mae": 140.8,
+        "time_mae_sec": 4.09,
+        "by_skill_tier": {
+          "beginner": {
+            "samples": 0,
+            "top1_acc": 0.0,
+            "top3_acc": 0.0
+          },
+          "casual": {
+            "samples": 444,
+            "top1_acc": 0.1577,
+            "top3_acc": 0.3581
+          },
+          "intermediate": {
+            "samples": 1866,
+            "top1_acc": 0.1865,
+            "top3_acc": 0.3553
+          },
+          "advanced": {
+            "samples": 1839,
+            "top1_acc": 0.1881,
+            "top3_acc": 0.3632
+          },
+          "expert": {
+            "samples": 544,
+            "top1_acc": 0.1967,
+            "top3_acc": 0.3768
+          },
+          "master": {
+            "samples": 307,
+            "top1_acc": 0.215,
+            "top3_acc": 0.3909
+          }
+        }
+      },
+      "personality_divergence": {
+        "mean_pairwise_jsd": 0.005902,
+        "max_pairwise_jsd": 0.015024,
+        "by_personality": {
+          "aggressive_attacker": {
+            "mean_entropy": 2.6627,
+            "capture_prob_mass": 0.0493,
+            "check_prob_mass": 0.0041,
+            "forcing_prob_mass": 0.0493
+          },
+          "defensive_positional": {
+            "mean_entropy": 2.4377,
+            "capture_prob_mass": 0.0428,
+            "check_prob_mass": 0.0022,
+            "forcing_prob_mass": 0.0428
+          },
+          "tactical_specialist": {
+            "mean_entropy": 2.6605,
+            "capture_prob_mass": 0.0672,
+            "check_prob_mass": 0.0061,
+            "forcing_prob_mass": 0.0672
+          },
+          "counterattacking": {
+            "mean_entropy": 2.6313,
+            "capture_prob_mass": 0.0572,
+            "check_prob_mass": 0.0036,
+            "forcing_prob_mass": 0.0572
+          },
+          "endgame_specialist": {
+            "mean_entropy": 2.5301,
+            "capture_prob_mass": 0.0538,
+            "check_prob_mass": 0.0022,
+            "forcing_prob_mass": 0.0538
+          },
+          "solid_positional": {
+            "mean_entropy": 2.6072,
+            "capture_prob_mass": 0.0406,
+            "check_prob_mass": 0.0028,
+            "forcing_prob_mass": 0.0406
+          },
+          "unpredictable_club": {
+            "mean_entropy": 2.7028,
+            "capture_prob_mass": 0.0597,
+            "check_prob_mass": 0.0045,
+            "forcing_prob_mass": 0.0597
+          },
+          "balanced_tournament": {
+            "mean_entropy": 2.486,
+            "capture_prob_mass": 0.0559,
+            "check_prob_mass": 0.0028,
+            "forcing_prob_mass": 0.0559
+          }
+        }
+      },
+      "inference_speed": {
+        "batch_1": {
+          "ms_per_batch": 22.355,
+          "positions_per_sec": 44.7
+        },
+        "batch_16": {
+          "ms_per_batch": 84.661,
+          "positions_per_sec": 189.0
+        }
+      },
+      "mlflow_run_id": "e09c81be667b4d129d7d0646392b9199"
+    },
+    "hybrid": {
+      "run_id": "b53da22d98f7",
+      "architecture": "hybrid",
+      "parameters": 781359,
+      "device": "cpu",
+      "train_seconds": 311.4,
+      "checkpoint_path": "C:\\Users\\shrey\\chess\\checkpoints\\hybrid_best.pt",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 6.3533,
+          "train_policy_ce": 5.5969,
+          "train_value_ce": 0.8401,
+          "val_policy_nll": 4.0052,
+          "val_top1_acc": 0.12,
+          "val_top3_acc": 0.2502,
+          "val_wdl_acc": 0.5437
+        },
+        {
+          "epoch": 2,
+          "train_loss": 4.2013,
+          "train_policy_ce": 3.7313,
+          "train_value_ce": 0.7637,
+          "val_policy_nll": 3.5624,
+          "val_top1_acc": 0.1785,
+          "val_top3_acc": 0.3385,
+          "val_wdl_acc": 0.5665
+        },
+        {
+          "epoch": 3,
+          "train_loss": 3.6772,
+          "train_policy_ce": 3.2726,
+          "train_value_ce": 0.7312,
+          "val_policy_nll": 3.4549,
+          "val_top1_acc": 0.1898,
+          "val_top3_acc": 0.3645,
+          "val_wdl_acc": 0.5705
+        }
+      ],
+      "test_metrics": {
+        "samples": 5000,
+        "policy_nll": 3.4408,
+        "top1_acc": 0.1882,
+        "top3_acc": 0.3618,
+        "top5_acc": 0.4674,
+        "wdl_acc": 0.5878,
+        "style_acc": 0.9958,
+        "elo_mae": 261.9,
+        "time_mae_sec": 4.06,
+        "by_skill_tier": {
+          "beginner": {
+            "samples": 0,
+            "top1_acc": 0.0,
+            "top3_acc": 0.0
+          },
+          "casual": {
+            "samples": 444,
+            "top1_acc": 0.1869,
+            "top3_acc": 0.3536
+          },
+          "intermediate": {
+            "samples": 1866,
+            "top1_acc": 0.1919,
+            "top3_acc": 0.3623
+          },
+          "advanced": {
+            "samples": 1839,
+            "top1_acc": 0.1854,
+            "top3_acc": 0.3573
+          },
+          "expert": {
+            "samples": 544,
+            "top1_acc": 0.1838,
+            "top3_acc": 0.375
+          },
+          "master": {
+            "samples": 307,
+            "top1_acc": 0.1922,
+            "top3_acc": 0.3746
+          }
+        }
+      },
+      "personality_divergence": {
+        "mean_pairwise_jsd": 0.028424,
+        "max_pairwise_jsd": 0.047207,
+        "by_personality": {
+          "aggressive_attacker": {
+            "mean_entropy": 2.4752,
+            "capture_prob_mass": 0.0277,
+            "check_prob_mass": 0.0054,
+            "forcing_prob_mass": 0.0277
+          },
+          "defensive_positional": {
+            "mean_entropy": 2.3469,
+            "capture_prob_mass": 0.0369,
+            "check_prob_mass": 0.0021,
+            "forcing_prob_mass": 0.0369
+          },
+          "tactical_specialist": {
+            "mean_entropy": 2.4994,
+            "capture_prob_mass": 0.0433,
+            "check_prob_mass": 0.0154,
+            "forcing_prob_mass": 0.0433
+          },
+          "counterattacking": {
+            "mean_entropy": 2.4758,
+            "capture_prob_mass": 0.0262,
+            "check_prob_mass": 0.0033,
+            "forcing_prob_mass": 0.0262
+          },
+          "endgame_specialist": {
+            "mean_entropy": 2.2905,
+            "capture_prob_mass": 0.0222,
+            "check_prob_mass": 0.0045,
+            "forcing_prob_mass": 0.0222
+          },
+          "solid_positional": {
+            "mean_entropy": 2.5166,
+            "capture_prob_mass": 0.0365,
+            "check_prob_mass": 0.003,
+            "forcing_prob_mass": 0.0365
+          },
+          "unpredictable_club": {
+            "mean_entropy": 2.7768,
+            "capture_prob_mass": 0.0356,
+            "check_prob_mass": 0.0073,
+            "forcing_prob_mass": 0.0356
+          },
+          "balanced_tournament": {
+            "mean_entropy": 2.3838,
+            "capture_prob_mass": 0.0342,
+            "check_prob_mass": 0.0092,
+            "forcing_prob_mass": 0.0342
+          }
+        }
+      },
+      "inference_speed": {
+        "batch_1": {
+          "ms_per_batch": 38.936,
+          "positions_per_sec": 25.7
+        },
+        "batch_16": {
+          "ms_per_batch": 100.569,
+          "positions_per_sec": 159.1
+        }
+      },
+      "mlflow_run_id": "db2b01b3518d4beeb8489cd4ed084d95"
+    }
+  }
+}

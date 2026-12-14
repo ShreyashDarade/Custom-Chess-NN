@@ -1,0 +1,3 @@
+# Apple Silicon builds get M1-tuned codegen; every other target uses the toolchain default.
+[target.aarch64-apple-darwin]
+rustflags = ["-C", "target-cpu=apple-m1"]

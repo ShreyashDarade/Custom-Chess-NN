@@ -1,0 +1,419 @@
+// Contract between the Rust backend (client) and the Python ML service (server).
+//
+// Conventions
+//  * Every field name is snake_case; the Rust backend serialises these messages
+//    to JSON verbatim (serde derive on prost types), so the REST/WS JSON seen by
+//    the frontend for /api/training/* and /api/models is exactly this schema.
+//  * No proto enums: states and kinds are lower_snake_case strings, documented
+//    next to each field, so JSON stays human readable.
+//  * Timestamps are unix epoch milliseconds (int64). Durations are explicit (_ms/_sec).
+//  * Evaluations (WdlEval) are always from the side-to-move's point of view.
+syntax = "proto3";
+
+package chess.ml.v1;
+
+message Empty {}
+
+// ─────────────────────────────── Inference ───────────────────────────────
+
+service InferenceService {
+  // Choose a move for an AI player. The neural network decides; search budget,
+  // temperature and conditioning come from the skill profile + personality.
+  rpc SelectMove(SelectMoveRequest) returns (SelectMoveResponse);
+  // Neural evaluation of one position (policy top-k, WDL, human probability of given moves).
+  rpc Evaluate(EvaluateRequest) returns (EvaluateResponse);
+  // Batched Evaluate, used for whole-game "human-likeness" analysis.
+  rpc EvaluateBatch(EvaluateBatchRequest) returns (EvaluateBatchResponse);
+  rpc ListModels(Empty) returns (ListModelsResponse);
+  rpc SetDefaultModel(ModelRef) returns (ListModelsResponse);
+  // Skill tiers (with live calibration) and personalities.
+  rpc GetOpponentCatalog(Empty) returns (OpponentCatalog);
+  // Finished game result against an AI profile; drives adaptive ELO recalibration.
+  rpc ReportGameResult(GameResultReport) returns (SkillTier);
+  rpc Health(Empty) returns (HealthResponse);
+}
+
+message PlayerConditioning {
+  int32 target_elo = 1;          // Elo the AI should play like (400..2800). 0 = profile default.
+  string personality = 2;        // personality id, e.g. "aggressive_attacker". "" = balanced_tournament.
+  int32 opponent_elo = 3;        // opponent rating estimate. 0 = same as target_elo.
+  int64 clock_base_ms = 4;       // time control base. 0 = untimed (treated as 300s rapid).
+  int64 clock_increment_ms = 5;
+  int64 remaining_ms = 6;        // AI's remaining clock. 0 = clock_base_ms.
+}
+
+message SelectMoveRequest {
+  string fen = 1;                    // position to move in (must be legal).
+  string start_fen = 2;              // game start position; "" = standard start.
+  repeated string uci_history = 3;   // moves from start_fen to fen (repetition detection).
+  string model_id = 4;               // "" = default model.
+  string profile_id = 5;             // skill tier id: beginner|casual|intermediate|advanced|expert|master.
+  PlayerConditioning conditioning = 6;
+  uint64 seed = 7;                   // 0 = nondeterministic.
+  bool coach = 8;                    // coach mode (move hints): always run the blunder check and return the
+                                     // tier's most probable safe move instead of sampling.
+}
+
+message MoveCandidate {
+  string uci = 1;
+  string san = 2;
+  float probability = 3;   // final selection probability (policy after skill/personality shaping)
+  float prior = 4;         // raw human-policy prior from the network
+  float q_value = 5;       // search value in [-1, 1] (0 when no search)
+  uint32 visits = 6;       // search visits (0 when no search)
+}
+
+message WdlEval {
+  float win = 1;
+  float draw = 2;
+  float loss = 3;
+  float expected_score = 4;  // win + 0.5 * draw
+}
+
+message SelectMoveResponse {
+  string uci = 1;
+  string san = 2;
+  repeated MoveCandidate candidates = 3;  // top candidates, sorted by probability desc (max 8)
+  WdlEval eval = 4;
+  int32 think_time_ms = 5;                // predicted human decision time for this move
+  string model_id = 6;
+  string decision_source = 7;             // "policy" | "policy+search" | "book"
+  float inference_ms = 8;
+}
+
+message EvaluateRequest {
+  string fen = 1;
+  string start_fen = 2;
+  repeated string uci_history = 3;
+  string model_id = 4;
+  PlayerConditioning conditioning = 5;
+  uint32 top_k = 6;                   // 0 = 5
+  repeated string score_moves = 7;    // also report prior/rank for these UCI moves
+}
+
+message ScoredMove {
+  string uci = 1;
+  string san = 2;
+  float probability = 3;  // human-policy probability of this move
+  uint32 rank = 4;        // 1-based rank among legal moves
+}
+
+message EvaluateResponse {
+  repeated MoveCandidate top_moves = 1;
+  WdlEval eval = 2;
+  repeated ScoredMove scored_moves = 3;
+  float predicted_elo = 4;     // auxiliary skill-estimation head
+  string model_id = 5;
+  float inference_ms = 6;
+}
+
+message EvaluateBatchRequest { repeated EvaluateRequest requests = 1; }
+message EvaluateBatchResponse { repeated EvaluateResponse responses = 1; }
+
+message ModelRef { string model_id = 1; }
+
+message ModelInfo {
+  string model_id = 1;
+  string display_name = 2;
+  string architecture = 3;     // resnet | transformer | hybrid
+  uint64 parameters = 4;
+  string source = 5;           // human_supervised | evolution_champion | evolution_member | imported
+  string run_id = 6;           // evolution run that produced it ("" otherwise)
+  uint32 generation = 7;
+  double elo = 8;              // tournament Elo if known (0 = unknown)
+  double human_top1 = 9;       // held-out human move top-1 accuracy (0 = unknown)
+  bool is_default = 10;
+  int64 created_at_ms = 11;
+  repeated string parent_ids = 12;
+}
+
+message ListModelsResponse {
+  repeated ModelInfo models = 1;
+  string default_model_id = 2;
+}
+
+message SkillTier {
+  string id = 1;                 // beginner | casual | intermediate | advanced | expert | master
+  string label = 2;
+  int32 elo_min = 3;
+  int32 elo_max = 4;
+  int32 default_elo = 5;          // conditioning Elo fed to the network
+  double calibrated_elo = 6;      // measured strength from results (0 = not enough data)
+  double calibrated_elo_ci = 7;   // 95% half-width
+  uint32 calibration_games = 8;
+  uint32 search_simulations = 9;  // search budget used by this tier
+  double temperature = 10;        // policy sampling temperature used by this tier
+  int32 conditioning_elo = 11;    // current (recalibrated) Elo fed to the network
+}
+
+message Personality {
+  string id = 1;
+  string label = 2;
+  string description = 3;
+}
+
+message OpponentCatalog {
+  repeated SkillTier tiers = 1;
+  repeated Personality personalities = 2;
+}
+
+message GameResultReport {
+  string profile_id = 1;
+  string personality = 2;
+  string model_id = 3;
+  double opponent_rating = 4;   // human rating at game start
+  double ai_score = 5;          // 1 win, 0.5 draw, 0 loss (from the AI's perspective)
+  string game_id = 6;
+}
+
+message HealthResponse {
+  string status = 1;             // "ok"
+  string device = 2;             // cpu | mps | cuda
+  string default_model_id = 3;
+  bool stockfish_available = 4;
+  string version = 5;
+}
+
+// ─────────────────────────────── Training ───────────────────────────────
+
+service TrainingService {
+  rpc GetDefaultEvolutionConfig(Empty) returns (EvolutionConfig);
+  rpc StartEvolution(EvolutionConfig) returns (RunStatus);
+  rpc PauseRun(RunRef) returns (RunStatus);
+  rpc ResumeRun(RunRef) returns (RunStatus);   // also recovers a crashed/interrupted run from its last checkpoint
+  rpc StopRun(RunRef) returns (RunStatus);
+  rpc SaveRun(RunRef) returns (RunStatus);     // force a checkpoint of the full run state now
+  rpc GetRunStatus(RunRef) returns (RunStatus);
+  rpc GetRunDetail(RunRef) returns (RunDetail);
+  rpc ListRuns(Empty) returns (ListRunsResponse);
+  rpc StreamRunEvents(RunRef) returns (stream RunEvent);
+  rpc GetHardwareStats(Empty) returns (HardwareStats);
+  // Track A: supervised human-move training job.
+  rpc StartHumanTraining(HumanTrainingConfig) returns (JobStatus);
+  rpc GetJob(JobRef) returns (JobStatus);
+  rpc ListJobs(Empty) returns (ListJobsResponse);
+}
+
+message FitnessWeights {
+  double tournament_elo = 1;      // population round-robin Elo (normalised)
+  double benchmark_score = 2;     // score vs the FIXED benchmark opponent pool (held-out from training)
+  double win_rate = 3;
+  double draw_rate = 4;
+  double acpl = 5;                // average centipawn loss (lower is better; applied negatively)
+  double blunder_rate = 6;        // lower is better
+  double tactical_accuracy = 7;   // puzzle-set accuracy
+  double human_top1 = 8;          // held-out human move prediction
+  double human_similarity = 9;    // 1 - JS divergence vs frozen human reference policy
+  double consistency = 10;        // low variance across opponents
+}
+
+message EvolutionConfig {
+  string run_name = 1;
+  uint32 population_size = 2;            // networks alive per generation (default 8)
+  uint32 generations = 3;                // max generations (0 = until plateau / patience)
+  uint32 tournament_games = 4;           // round-robin match budget per generation
+  uint32 selfplay_games_per_member = 5;  // self-play games for each member's gradient step
+  uint32 benchmark_games = 6;            // games per candidate vs fixed benchmark pool
+  uint32 elite_count = 7;                // elites copied unchanged into the next generation
+  uint32 tournament_size = 8;            // k for tournament parent selection
+  double mutation_strength = 9;          // 0..1 global mutation intensity
+  double weight_noise_std = 10;          // relative std of gaussian weight perturbation
+  double learning_rate = 11;             // base LR for generation 0
+  double human_loss_weight = 12;         // Track A weight in the mixed objective
+  double kl_anchor_weight = 13;          // KL(policy || frozen human reference) penalty
+  bool enable_crossover = 14;            // per-tensor crossover between aligned parents
+  string architecture = 15;              // must match seed model
+  string seed_model_id = 16;             // "" = default human-trained model
+  uint32 patience = 17;                  // generations without significant improvement before stopping
+  uint32 max_plies = 18;                 // adjudicate draw after this many plies
+  uint32 parallel_games = 19;            // games stepped together in one batched forward pass
+  uint32 search_simulations = 20;        // MCTS visits during self-play (0 = pure policy)
+  bool use_stockfish_metrics = 21;       // compute ACPL/blunder via Stockfish (slower)
+  string device = 22;                    // auto | cpu | mps | cuda
+  uint64 seed = 23;
+  FitnessWeights fitness_weights = 24;
+  // Champion gating: a challenger replaces the champion only if (a) the 95% Wilson lower bound
+  // of its score vs the champion over `gating_games` exceeds 0.5, and (b) its fixed-benchmark
+  // score is not worse than the champion's by more than `min_promotion_margin` (no regression).
+  double min_promotion_margin = 25;
+  uint32 gating_games = 26;
+}
+
+message RunRef { string run_id = 1; }
+
+message RunStatus {
+  string run_id = 1;
+  string name = 2;
+  string state = 3;              // pending | running | paused | stopping | stopped | completed | failed | interrupted
+  uint32 current_generation = 4;
+  uint32 total_generations = 5;  // 0 = open-ended
+  string phase = 6;              // init | selfplay | training | tournament | benchmark | gating | selection | reproduction | idle
+  double phase_progress = 7;     // 0..1
+  uint64 games_completed = 8;    // all games played by this run so far
+  uint64 models_trained = 9;     // all networks ever created by this run
+  string champion_id = 10;
+  double champion_elo = 11;
+  int64 started_at_ms = 12;
+  int64 updated_at_ms = 13;
+  double elapsed_sec = 14;
+  string message = 15;
+  EvolutionConfig config = 16;
+  uint32 active_members = 17;
+}
+
+message Hyperparams {
+  double learning_rate = 1;
+  double weight_decay = 2;
+  double temperature = 3;          // self-play sampling temperature
+  double dirichlet_alpha = 4;      // exploration noise
+  double exploration_fraction = 5;
+  double human_loss_weight = 6;
+  double kl_anchor_weight = 7;
+  double value_loss_weight = 8;
+  uint32 search_simulations = 9;
+  uint32 batch_size = 10;
+}
+
+message MemberSummary {
+  string member_id = 1;
+  uint32 generation = 2;
+  repeated string parent_ids = 3;
+  string origin = 4;             // seed | elite | mutation | crossover
+  Hyperparams hyperparams = 5;
+  double fitness = 6;
+  double elo = 7;
+  double elo_ci_low = 8;
+  double elo_ci_high = 9;
+  uint32 wins = 10;
+  uint32 draws = 11;
+  uint32 losses = 12;
+  double benchmark_score = 13;   // 0..1 score vs fixed benchmark pool
+  double acpl = 14;
+  double blunder_rate = 15;
+  double tactical_accuracy = 16;
+  double human_top1 = 17;
+  double human_similarity = 18;
+  double train_loss = 19;
+  bool is_elite = 20;
+  bool is_champion = 21;
+  bool alive = 22;
+  string checkpoint_path = 23;
+  repeated string mutations = 24;   // human readable mutation descriptions
+  int64 created_at_ms = 25;
+}
+
+message GenerationSummary {
+  uint32 generation = 1;
+  double best_fitness = 2;
+  double mean_fitness = 3;
+  double best_elo = 4;
+  double mean_elo = 5;
+  double champion_elo = 6;
+  double champion_benchmark_score = 7;
+  double mean_benchmark_score = 8;
+  double mean_human_top1 = 9;
+  double mean_train_loss = 10;
+  double mean_win_rate = 11;
+  uint64 games_played = 12;
+  double duration_sec = 13;
+  string champion_id = 14;
+  bool champion_changed = 15;
+  bool improved = 16;              // statistically significant improvement vs fixed benchmark
+}
+
+message MutationEvent {
+  string member_id = 1;
+  string parent_id = 2;
+  uint32 generation = 3;
+  string kind = 4;          // weight_noise | learning_rate | temperature | exploration | loss_weights | search | crossover | weight_decay | batch_size
+  string detail = 5;
+  double magnitude = 6;
+}
+
+message PairwiseResult {
+  string a = 1;
+  string b = 2;
+  uint32 a_wins = 3;
+  uint32 draws = 4;
+  uint32 b_wins = 5;
+}
+
+message CheckpointRecord {
+  string checkpoint_id = 1;
+  string member_id = 2;
+  uint32 generation = 3;
+  string path = 4;
+  string kind = 5;          // member | champion | run_state
+  int64 created_at_ms = 6;
+  double elo = 7;
+}
+
+message HardwareStats {
+  string device = 1;
+  double cpu_percent = 2;
+  double memory_used_mb = 3;
+  double memory_total_mb = 4;
+  double process_rss_mb = 5;
+  uint32 torch_threads = 6;
+  double accelerator_memory_mb = 7;
+  double positions_per_sec = 8;     // recent inference throughput
+  double games_per_sec = 9;         // recent self-play/tournament throughput
+  uint32 cpu_count = 10;
+}
+
+message RunDetail {
+  RunStatus status = 1;
+  repeated MemberSummary members = 2;            // every member ever created (alive flag marks current population)
+  repeated GenerationSummary generations = 3;
+  repeated MutationEvent mutations = 4;
+  repeated PairwiseResult latest_pairings = 5;    // last generation's round-robin crosstable
+  repeated CheckpointRecord checkpoints = 6;
+  HardwareStats hardware = 7;
+  repeated string champion_history = 8;           // member ids, in order of promotion
+}
+
+message ListRunsResponse { repeated RunStatus runs = 1; }
+
+message RunEvent {
+  string run_id = 1;
+  string kind = 2;      // status | generation_complete | member_updated | champion_changed | match_batch | log
+  int64 ts_ms = 3;
+  string message = 4;
+  RunStatus status = 5;
+  GenerationSummary generation = 6;
+  MemberSummary member = 7;
+}
+
+message HumanTrainingConfig {
+  string architecture = 1;     // resnet | transformer | hybrid
+  bool compact = 2;
+  uint32 epochs = 3;
+  uint32 batch_size = 4;
+  double learning_rate = 5;
+  uint32 max_positions = 6;    // 0 = all
+  string device = 7;
+  string init_model_id = 8;    // "" = train from scratch
+  string display_name = 9;
+}
+
+message JobRef { string job_id = 1; }
+
+message MetricPoint {
+  uint32 step = 1;
+  map<string, double> values = 2;
+}
+
+message JobStatus {
+  string job_id = 1;
+  string kind = 2;              // human_training
+  string state = 3;             // pending | running | completed | failed
+  double progress = 4;
+  string message = 5;
+  map<string, double> metrics = 6;
+  repeated MetricPoint history = 7;
+  int64 started_at_ms = 8;
+  int64 updated_at_ms = 9;
+  string result_model_id = 10;
+}
+
+message ListJobsResponse { repeated JobStatus jobs = 1; }

@@ -1,0 +1,62 @@
+{
+  "0": {
+    "tier_name": "Beginner (400-800)",
+    "target_elo": 600,
+    "policy_temperature": 1.215,
+    "search_simulations": 5,
+    "search_blend": 0.05,
+    "top_p_cutoff": 0.9,
+    "tactical_oversight_guard": 0.13,
+    "tactical_lookahead_depth": 0
+  },
+  "1": {
+    "tier_name": "Casual (800-1200)",
+    "target_elo": 1000,
+    "policy_temperature": 0.972,
+    "search_simulations": 7,
+    "search_blend": 0.18,
+    "top_p_cutoff": 0.78,
+    "tactical_oversight_guard": 0.4,
+    "tactical_lookahead_depth": 1
+  },
+  "2": {
+    "tier_name": "Intermediate (1200-1600)",
+    "target_elo": 1400,
+    "policy_temperature": 0.72,
+    "search_simulations": 10,
+    "search_blend": 0.35,
+    "top_p_cutoff": 0.62,
+    "tactical_oversight_guard": 0.76,
+    "tactical_lookahead_depth": 2
+  },
+  "3": {
+    "tier_name": "Advanced (1600-2000)",
+    "target_elo": 1800,
+    "policy_temperature": 0.522,
+    "search_simulations": 12,
+    "search_blend": 0.45,
+    "top_p_cutoff": 0.48,
+    "tactical_oversight_guard": 0.96,
+    "tactical_lookahead_depth": 2
+  },
+  "4": {
+    "tier_name": "Expert (2000-2200)",
+    "target_elo": 2100,
+    "policy_temperature": 0.378,
+    "search_simulations": 14,
+    "search_blend": 0.55,
+    "top_p_cutoff": 0.35,
+    "tactical_oversight_guard": 0.99,
+    "tactical_lookahead_depth": 3
+  },
+  "5": {
+    "tier_name": "Master (2200+)",
+    "target_elo": 2350,
+    "policy_temperature": 0.3,
+    "search_simulations": 12,
+    "search_blend": 0.65,
+    "top_p_cutoff": 0.25,
+    "tactical_oversight_guard": 0.99,
+    "tactical_lookahead_depth": 3
+  }
+}

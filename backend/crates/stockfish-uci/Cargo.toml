@@ -1,0 +1,11 @@
+[package]
+name = "stockfish-uci"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+shakmaty = "0.30.3"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["full"] }
+tracing = "0.1.44"

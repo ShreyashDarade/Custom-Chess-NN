@@ -1,0 +1,62 @@
+# Production-style stack: PostgreSQL + Python ML service (gRPC) + Rust API serving the built SPA.
+# Run from the repository root:  docker compose -f infra/docker-compose.yml up --build
+name: neural-chess
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: chess
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-chess}
+      POSTGRES_DB: chess
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chess -d chess"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  ml:
+    build:
+      context: ..
+      dockerfile: infra/docker/ml.Dockerfile
+    environment:
+      CHESS_ML_GRPC_HOST: 0.0.0.0
+      CHESS_ML_GRPC_PORT: "50051"
+      CHESS_ML_DEVICE: auto
+      STOCKFISH_PATH: /usr/games/stockfish
+    volumes:
+      - ../data:/app/data
+      - ../artifacts:/app/artifacts
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import socket; socket.create_connection(('127.0.0.1', 50051), 2)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  server:
+    build:
+      context: ..
+      dockerfile: infra/docker/server.Dockerfile
+    depends_on:
+      postgres: { condition: service_healthy }
+      ml: { condition: service_started }
+    environment:
+      BIND_ADDR: 0.0.0.0:8080
+      DATABASE_URL: postgres://chess:${POSTGRES_PASSWORD:-chess}@postgres:5432/chess
+      ML_GRPC_URL: http://ml:50051
+      STOCKFISH_PATH: /usr/games/stockfish
+      DATA_DIR: /app/data
+      WEB_DIST_DIR: /app/web
+      LOG_FORMAT: json
+    volumes:
+      - ../data:/app/data:ro
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

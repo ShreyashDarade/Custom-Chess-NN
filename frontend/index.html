@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-board="slate">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Play human-like neural chess opponents, analyse games, and run evolutionary training." />
+    <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
+    <title>Gambit Lab</title>
+    <script>
+      // Resolve theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var t = JSON.parse(localStorage.getItem("chess.theme") || '"system"');
+          var b = JSON.parse(localStorage.getItem("chess.boardTheme") || '"slate"');
+          var dark = t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          document.documentElement.setAttribute("data-board", b);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
